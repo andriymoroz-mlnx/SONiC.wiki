@@ -282,7 +282,7 @@ L4_DST_PORT_RANGE | uint16_t, uint16_t | Two dash separated decimal unsigned int
 ###### **Table 5: Actions allowed in the table of the type "L3"**
 Keyword for the action type    | Type | Description
 -------------------------------|------|------------
-PACKET_ACTION | string | Packet action value: "FORWARD" ,"DROP" or "MIRROR"
+PACKET_ACTION | string | Packet action value: "FORWARD" or "DROP"
 
 #### 3.1.2.5 Table of type "Mirror"
 ###### **Table 6: Matches allowed in the table of the type "mirror"**
