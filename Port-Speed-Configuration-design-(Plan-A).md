@@ -75,6 +75,7 @@ Speed should be specified in Mbits per second. E.g. for 100G need to specify 100
 #### Applying generated configuration on the switch
 Json file is applied using swssconfig utility after orchagent start similar to mirror, ipinip and other configs.  
 TODO: check swssconfig does not overwrite existing table but updates it.
+DONE: verified: it doesn't. Data updated.
 
 ###### An example of the PORT_TABLE content after applying the json:
 
