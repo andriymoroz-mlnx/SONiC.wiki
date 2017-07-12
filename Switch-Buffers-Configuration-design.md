@@ -60,7 +60,7 @@ pg\_lossless\_100G_300m_profile | 180K |     1     | ingress\_lossless\_??? | 18
 Existing PG configuration:
 
 	"BUFFER_PG_TABLE:Ethernet0,Ethernet4,Ethernet8,...:3-4": {
-	    "profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_profile]"
+	 	"profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_profile]"
 	},
 	"OP": "SET"
 
@@ -68,10 +68,24 @@ Is changed to:
 
 	{% for interface in ethernet_interfaces %}
 	"BUFFER_PG_TABLE:interface['name']:3-4": {
-	    "profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_{{ interface['speed'] }}{{ cable_length }}_profile]"
+		"profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_profile]"
+		\# [BUFFER_PROFILE_TABLE:pg_lossless_{{ interface['speed'] }}{{ cable_length }}_profile]
 	},
 	"OP": "SET"
 	{% endfor %}
+
+This allows to configure each port separately
+
+#### New table BUFFER\_PORT\_CONFIG\_TO\_PG\_PROFILE_TABLE
+	"BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE": {
+		"40G:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40G_5m_profile]"
+		"50G:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40G_5m_profile]"
+		"100G:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G_5m_profile]"
+		... or
+		"40000:TOR" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G_5m_profile]"
+	},
+	"OP": "SET"
+
 
 For each ethernet port the value of `interface['speed']` is taken from the minigraph and the cable_length is evaluated from the port role (TOR/Spine/??) or can be specified in the minigraph as well (? TBD) 
 
@@ -87,6 +101,8 @@ Alternative #1:
 	- pros: it is simpler(?) (it is not, actually) and no changes in other components code
 	- cons: changes in APP DB happens before parameters actually applied (pro?). 
 
+In bufferorch handling of BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE table includes only storing locally (std::map) a look-up table which helps to convert speed/cable to buffer profile name.
+
 ## Open questions
 - how to determine cable len? mapping 5/40/300:?/?/?
   "port type" to cable look-up table? port role? port-to-cable?
@@ -94,5 +110,3 @@ Alternative #1:
 - 3-4:lossless is hard coded
 - update profile before/after port speed change?
 - "default" lossless PG profile?
-
-
