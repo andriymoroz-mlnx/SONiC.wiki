@@ -90,7 +90,9 @@ Alternative #1:
 ## Open questions
 - how to determine cable len? mapping 5/40/300:?/?/?
   "port type" to cable look-up table? port role? port-to-cable?
+- table to map speed+cable to profile?
 - 3-4:lossless is hard coded
 - update profile before/after port speed change?
 - "default" lossless PG profile?
+
 
