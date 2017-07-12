@@ -66,10 +66,27 @@ Existing PG configuration:
 
 Is changed to:
 
+        {% set portconfig2profile = OrderedDict([
+            ('40000_40m', 'pg_lossless_40G40m_profile'),
+            ('40000_5m', 'pg_lossless_40G5m_profile'),
+            ('40000_300m', 'pg_lossless_40G300m_profile'),
+
+            ('50000_5m', 'pg_lossless_40G5m_profile'),
+            ('50000_40m', 'pg_lossless_40G40m_profile'),
+            ('50000_300m', 'pg_lossless_40G300m_profile'),
+
+            ('100000_5m', 'pg_lossless_100G5m_profile'),
+            ('100000_40m', 'pg_lossless_100G40m_profile'),
+            ('100000_300m', 'pg_lossless_100G300m_profile')
+           ])
+           set cable_length = xxxx
+           set port_config = {{ interface['speed'] }}_{{ cable_length }}
+        %}
+
+
 	{% for interface in ethernet_interfaces %}
 	"BUFFER_PG_TABLE:interface['name']:3-4": {
-		"profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_profile]"
-		\# [BUFFER_PROFILE_TABLE:pg_lossless_{{ interface['speed'] }}{{ cable_length }}_profile]
+		"profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_{{ portconfig2profile[port_config] }}{{ cable_length }}_profile]"
 	},
 	"OP": "SET"
 	{% endfor %}
@@ -104,9 +121,13 @@ Alternative #1:
 In bufferorch handling of BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE table includes only storing locally (std::map) a look-up table which helps to convert speed/cable to buffer profile name.
 
 ## Open questions
-- how to determine cable len? mapping 5/40/300:?/?/?
-  "port type" to cable look-up table? port role? port-to-cable?
-- table to map speed+cable to profile?
+- how to determine cable len? mapping 5/40/300:?/?/?  
+  "port type" to cable look-up table? port role? port-to-cable?  
+   T0<->Server: 5m  
+   T0<->T1: 40m  
+   T1<->T2: 300m  
+- table to map speed+cable to profile?  
+  OK  
 - 3-4:lossless is hard coded
 - update profile before/after port speed change?
 - "default" lossless PG profile?
