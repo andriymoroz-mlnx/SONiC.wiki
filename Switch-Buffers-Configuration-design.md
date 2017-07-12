@@ -53,6 +53,7 @@ pg\_lossless\_40G_40m_profile   |  41K |     ?     | ingress\_lossless\_??? | 18
 pg\_lossless\_100G_40m_profile  |  53K |     ?     | ingress\_lossless\_??? | 18K |  35K
 pg\_lossless\_40G_300m_profile  |  92K |     1     | ingress\_lossless\_??? | 18K |  74K
 pg\_lossless\_100G_300m_profile | 180K |     1     | ingress\_lossless\_??? | 18K | 162K
+50G?
 
 #### BUFFER\_PG\_TABLE update
 
@@ -83,13 +84,13 @@ To handle this event bufferorch uses existing Observer mechanism (PortsOrch will
 
 Alternative #1:  
 - subscribe to the PORT_TABLE updates and on port speed change update port's buffer profile
-	- pros: it is simpler? (actually - no) and no changes in other components code
+	- pros: it is simpler(?) (it is not, actually) and no changes in other components code
 	- cons: changes in APP DB happens before parameters actually applied (pro?). 
 
 ## Open questions
-- how to determine cable len? mapping 4/40/300:?/?/?
+- how to determine cable len? mapping 5/40/300:?/?/?
   "port type" to cable look-up table? port role? port-to-cable?
-- 3-4:lossless is hardcoded
+- 3-4:lossless is hard coded
 - update profile before/after port speed change?
 - "default" lossless PG profile?
 
