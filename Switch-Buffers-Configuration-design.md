@@ -94,12 +94,13 @@ Is changed to:
 This allows to configure each port separately
 
 #### New table BUFFER\_PORT\_CONFIG\_TO\_PG\_PROFILE_TABLE
+generate from minigraph:
+
 	"BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE": {
-		"40G:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40G_5m_profile]"
-		"50G:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40G_5m_profile]"
-		"100G:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G_5m_profile]"
-		... or
-		"40000:TOR" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G_5m_profile]"
+		"40000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40000_5m_profile]"
+		"50000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40000_5m_profile]"
+		"100000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G_5m_profile]"
+		...
 	},
 	"OP": "SET"
 
