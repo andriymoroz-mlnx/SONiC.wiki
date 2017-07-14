@@ -13,7 +13,7 @@ Port speed which is supported: 40G, 50G, 100G
 Pools:
 
 - was lossless, lossy
-- now: lossless\_TOR/T1, lossy\_TOR/T1
+- now: lossless\_TOR/T1, lossy\_TOR/T1 ?
 
 Profiles:
 
@@ -22,10 +22,9 @@ Profiles:
 
 On port speed change buffer profile is updated to match new port parameters. Only PG buffer profile is updated.
 
-Fail-over:  
-Use "default" (or closest?) profile if there is no one which exactly matching port parameters.
+## Components to be updated (Part1)
 
-## Components to be updated
+Changes in part #2 implement port buffers configuration in the configuration phase.
 
 ### Data Model Update
 #### Update buffers configuration in json file
@@ -66,35 +65,48 @@ Existing PG configuration:
 
 Is changed to:
 
-        {% set portconfig2profile = OrderedDict([
-            ('40000_40m', 'pg_lossless_40G40m_profile'),
-            ('40000_5m', 'pg_lossless_40G5m_profile'),
-            ('40000_300m', 'pg_lossless_40G300m_profile'),
+		{% set portconfig2profile = OrderedDict([
+				('40000_5m',   'pg_lossless_40G5m_profile'),
+				('40000_40m',  'pg_lossless_40G40m_profile'),
+				('40000_300m', 'pg_lossless_40G300m_profile'),
 
-            ('50000_5m', 'pg_lossless_40G5m_profile'),
-            ('50000_40m', 'pg_lossless_40G40m_profile'),
-            ('50000_300m', 'pg_lossless_40G300m_profile'),
+				('50000_5m',   'pg_lossless_40G5m_profile'),
+				('50000_40m',  'pg_lossless_40G40m_profile'),
+				('50000_300m', 'pg_lossless_40G300m_profile'),
 
-            ('100000_5m', 'pg_lossless_100G5m_profile'),
-            ('100000_40m', 'pg_lossless_100G40m_profile'),
-            ('100000_300m', 'pg_lossless_100G300m_profile')
-           ])
-           set cable_length = xxxx
-           set port_config = {{ interface['speed'] }}_{{ cable_length }}
-        %}
+				('100000_5m',  'pg_lossless_100G5m_profile'),
+				('100000_40m', 'pg_lossless_100G40m_profile'),
+				('100000_300m','pg_lossless_100G300m_profile')
+			])
+		%}
 
+		{% macro cable_length(interface_name) -%}
+		    {% if... %}
+			   T0<->Server: 5m  
+			   T0<->T1: 40m  
+			   T1<->T2: 300m  
+		    {% endif %}
+		{%- endmacro %}
 
-	{% for interface in ethernet_interfaces %}
-	"BUFFER_PG_TABLE:interface['name']:3-4": {
-		"profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_{{ portconfig2profile[port_config] }}{{ cable_length }}_profile]"
-	},
-	"OP": "SET"
-	{% endfor %}
+		{% for interface in ethernet_interfaces %}
+			set port_config = {{ interface['speed'] }}_{{ cable_length(interface['name']) }}
+			{
+				"BUFFER_PG_TABLE:interface['name']:3-4": {
+					"profile" : "[BUFFER_PROFILE_TABLE:{{ portconfig2profile[port_config] }}]"
+				},
+				"OP": "SET"
+			}{% if not loop.last %},{% endif %}
 
-This allows to configure each port separately
+		{% endfor %}
+
+## Components to be updated (Part #2)
+
+Changes in part #2 implement port buffers configuration in run time.
+
+### Data Model Update
 
 #### New table BUFFER\_PORT\_CONFIG\_TO\_PG\_PROFILE_TABLE
-generate from minigraph:
+Generated from minigraph's portconfig2profile dictionary:
 
 	"BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE": {
 		"40000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40000_5m_profile]"
@@ -104,11 +116,11 @@ generate from minigraph:
 	},
 	"OP": "SET"
 
+This table is used to pick buffers profile for port by port speed and cable length.  
+Port speed could be read from the PORT_TABLE table (or in update handlers).
+TBD: where to get cable length (port role) in run time?
 
-For each ethernet port the value of `interface['speed']` is taken from the minigraph and the cable_length is evaluated from the port role (TOR/Spine/??) or can be specified in the minigraph as well (? TBD) 
-
-
-#### Orchagent
+### Orchagent Update
 BufferOrch component updates port buffer profile on port parameters change. Buffer profile update is done by changing "profile" parameter in the appropriate BUFFER_PG_TABLE table.  
 Currently it is planned to update buffer configuration only on port speed change.  
 Existing BUFFER_PG_TABLE updates handler will take care of setting new parameter on the port.  
@@ -117,18 +129,10 @@ To handle this event bufferorch uses existing Observer mechanism (PortsOrch will
 Alternative #1:  
 - subscribe to the PORT_TABLE updates and on port speed change update port's buffer profile
 	- pros: it is simpler(?) (it is not, actually) and no changes in other components code
-	- cons: changes in APP DB happens before parameters actually applied (pro?). 
+	- cons: changes in APP DB happens before parameters actually applied (pro?).
 
-In bufferorch handling of BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE table includes only storing locally (std::map) a look-up table which helps to convert speed/cable to buffer profile name.
+Handler of BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE table in bufferorch handling includes only storing locally (std::map) a look-up table which helps to convert speed/cable to buffer profile name.
 
 ## Open questions
-- how to determine cable len? mapping 5/40/300:?/?/?  
-  "port type" to cable look-up table? port role? port-to-cable?  
-   T0<->Server: 5m  
-   T0<->T1: 40m  
-   T1<->T2: 300m  
-- table to map speed+cable to profile?  
-  OK  
-- 3-4:lossless is hard coded
-- update profile before/after port speed change?
-- "default" lossless PG profile?
+- port role from the minigraph
+- where to get port role in run time? (bad: cut from old profile name)
