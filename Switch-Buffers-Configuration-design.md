@@ -151,3 +151,4 @@ Handler of BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE table in bufferorch handling i
 
 ## Open questions
 - where to get port role in run time? (generate table from minigraph or (bad) cut from old profile name)
+- no device type in minigraph? (neighbor)
