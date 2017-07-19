@@ -128,9 +128,9 @@ Changes in part #2 implement port buffers configuration in run time.
 Generated from minigraph's portconfig2profile dictionary:
 
 	"BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE": {
-		"40000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_400005m_profile]"
-		"50000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_400005m_profile]"
-		"100000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G5m_profile]"
+		"40000_5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_400005m_profile]"
+		"50000_5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_400005m_profile]"
+		"100000_5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G5m_profile]"
 		...
 	},
 	"OP": "SET"
@@ -138,6 +138,16 @@ Generated from minigraph's portconfig2profile dictionary:
 This table is used to pick buffers profile for port by port speed and cable length.  
 Port speed could be read from the PORT_TABLE table (or in update handlers).
 TBD: where to get cable length (port role) in run time?
+Possible solution:  
+On switch configuration stage generate table:
+
+	"BUFFER_PORT_CABLE_LENGTH_TABLE": {
+		"Ethernet0" : "5m"
+		"Ethernet4" : "5m"
+		"Ethernet8" : "40m"
+		...
+	},
+	"OP": "SET"
 
 ### Orchagent Update
 BufferOrch component updates port buffer profile on port parameters change. Buffer profile update is done by changing "profile" parameter in the appropriate BUFFER_PG_TABLE table.  
