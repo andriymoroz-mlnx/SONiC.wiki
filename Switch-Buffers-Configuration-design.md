@@ -1,5 +1,3 @@
-# Switch Buffers Configuration design
-
 ## Overview
 Switch Buffers Configuration feature allows to distribute buffer memory among the ports in order to guarantee lossless traffic flow.
 Current buffers configuration is predefined for the "worst case scenario" and does not take into account particular port settings and conditions.  
