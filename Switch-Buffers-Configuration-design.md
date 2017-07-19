@@ -9,7 +9,16 @@ Port speed supported: 40G, 50G, 100G
 Cable length supported: 5m, 40m, 300m  
 
 Port speed is explicitly specified in the minigraph configuration file.  
-Cable length for each port is determined from the device port role and the port neighbor device role.  
+Cable length for each port is determined from the device port role and the port neighbor device role. This is also stored in the minigraph under PngDec/Devices/Device:  
+
+      <Device i:type="ToRRouter">
+        <Hostname>str-msn2700-04</Hostname>
+        <HwSku>ACS-MSN2700</HwSku>
+        <ManagementAddress xmlns:a="Microsoft.Search.Autopilot.NetMux">
+           <a:IPPrefix>10.3.147.47</a:IPPrefix>
+        </ManagementAddress>
+      </Device>
+
 Table below shows mapping of neighbor ports roles to cable length:  
 
  Device and Neighbor roles        | Cable length
