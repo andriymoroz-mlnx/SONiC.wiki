@@ -37,30 +37,18 @@ Changes in Part1 implement port buffers configuration on switch initialization.
 ### Data Model Update
 #### Update buffers configuration in json file
  Files `*buffers.json` (e.g. `msn2700.32ports.buffers.json`) located at `sonic-buildimage/src/sonic-swss/swssconfig/sample/` contain buffers related switch configuration (pools, profiles, binding of profiles to ports, etc).  
-#### New pools
-
- Pool Name             | Size |   Type  |  Mode
------------------------|------|---------|--------
-ingress\_lossless\_tor |  4M  | ingress | dynamic
-egress\_lossless\_tor  | 16M  |  egress | dynamic
-ingress\_lossless\_t1  |  2M  | ingress | dynamic
-egress\_lossless\_t1   | 16M  |  egress | dynamic
-ingress\_lossy\_tor    |  7M  | ingress | dynamic
-egress\_lossy\_tor     |  7M  |  egress | dynamic
-ingress\_lossy\_t1     |  5M  | ingress | dynamic
-egress\_lossy\_t1      |  5M  |  egress | dynamic
 
 #### New profiles
+The number of profiles as well as their parameters are hardware specific and should be calculated for every HwSku separately. The table below contains the list of profiles for Mellanox MSN2700
 
- Profile Name                   | Size | threshold |  Pool Name             | Xon | Xoff
---------------------------------|------|-----------|------------------------|-----|------
-pg\_lossless\_40G_5m_profile    |  34K |     1     | ingress\_lossless\_??? | 18K |  16K
-pg\_lossless\_100G_5m_profile   |  36K |     1     | ingress\_lossless\_??? | 18K |  18K
-pg\_lossless\_40G_40m_profile   |  41K |     ?     | ingress\_lossless\_??? | 18K |  23K
-pg\_lossless\_100G_40m_profile  |  53K |     ?     | ingress\_lossless\_??? | 18K |  35K
-pg\_lossless\_40G_300m_profile  |  92K |     1     | ingress\_lossless\_??? | 18K |  74K
-pg\_lossless\_100G_300m_profile | 180K |     1     | ingress\_lossless\_??? | 18K | 162K
-50G?
+ Profile Name                   | Size | threshold |  Pool Name        | Xon | Xoff
+--------------------------------|------|-----------|-------------------|-----|------
+pg\_lossless\_40G_5m_profile    |  34K |     1     | ingress\_lossless | 18K |  16K
+pg\_lossless\_100G_5m_profile   |  36K |     1     | ingress\_lossless | 18K |  18K
+pg\_lossless\_40G_40m_profile   |  41K |     1     | ingress\_lossless | 18K |  23K
+pg\_lossless\_100G_40m_profile  |  53K |     1     | ingress\_lossless | 18K |  35K
+pg\_lossless\_40G_300m_profile  |  92K |     1     | ingress\_lossless | 18K |  74K
+pg\_lossless\_100G_300m_profile | 180K |     1     | ingress\_lossless | 18K | 162K
 
 #### BUFFER\_PG\_TABLE update
 
@@ -72,7 +60,6 @@ Existing PG configuration in json file:
 	"OP": "SET"
 
 replaced with the jinja2 template:
-
 
 	{%- set portconfig2profile = {
 		'40000_5m'   : 'pg_lossless_40G5m_profile',
@@ -110,12 +97,12 @@ replaced with the jinja2 template:
 		{% set nei_role = minigraph_devices[nei]['type'] -%}
 		{% set port_config = interface['speed'] + '_' + cable_length(interface['name'], switch_role, nei_role) -%}
 		{
-				"BUFFER_PG_TABLE:{{ interface['name'] }}:3-4": {
-				        "profile" : "[BUFFER_PROFILE_TABLE:{{ portconfig2profile[port_config] }}]"
-				},
-				"OP": "SET"
+			"BUFFER_PG_TABLE:{{ interface['name'] }}:3-4": {
+			        "profile" : "[BUFFER_PROFILE_TABLE:{{ portconfig2profile[port_config] }}]"
+			},
+			"OP": "SET"
 		}{% if not loop.last %},{% endif %}
-	
+
 	{% endfor %}
 
 ## Components to be updated (Part #2)
