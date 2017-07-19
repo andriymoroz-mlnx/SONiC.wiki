@@ -39,7 +39,7 @@ Changes in Part1 implement port buffers configuration on switch initialization.
  Files `*buffers.json` (e.g. `msn2700.32ports.buffers.json`) located at `sonic-buildimage/src/sonic-swss/swssconfig/sample/` contain buffers related switch configuration (pools, profiles, binding of profiles to ports, etc).  
 
 #### New profiles
-The number of profiles as well as their parameters are hardware specific and should be calculated for every HwSku separately. The table below contains the list of profiles for Mellanox MSN2700
+The number of profiles as well as their parameters are hardware specific and should be calculated for every switch model separately. The table below contains the list of profiles for Mellanox MSN2700
 
  Profile Name                   | Size | threshold |  Pool Name        | Xon | Xoff
 --------------------------------|------|-----------|-------------------|-----|------
