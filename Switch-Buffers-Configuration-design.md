@@ -150,4 +150,4 @@ Alternative #1:
 Handler of BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE table in bufferorch handling includes only storing locally (std::map) a look-up table which helps to convert speed/cable to buffer profile name.
 
 ## Open questions
-- where to get port role in run time? (bad: cut from old profile name)
+- where to get port role in run time? (generate table from minigraph or (bad) cut from old profile name)
