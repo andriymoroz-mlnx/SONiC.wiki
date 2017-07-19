@@ -7,24 +7,25 @@ Suggested update to the Buffers Configuration assumes dynamic profile selection 
 
 ## General feature design
 
-Cable length which is supported: 5m, 40m, 300m (determined from the port type)  
-Port speed which is supported: 40G, 50G, 100G
+Port speed supported: 40G, 50G, 100G  
+Cable length supported: 5m, 40m, 300m  
 
-Pools:
+Port speed is explicitly specified in the minigraph configuration file.  
+Cable length for each port is determined from the device port role and the port neighbor device role.  
+Table below shows mapping of neighbor ports roles to cable length:  
 
-- was lossless, lossy
-- now: lossless\_TOR/T1, lossy\_TOR/T1 ?
+ Device and Neighbor roles        | Cable length
+----------------------------------|--------------
+ ToRRouter(T0) - Server           |  5m
+ ToRRouter(T0) - LeafRouter(T1)   |  40m
+ LeafRouter(T1) - SpineRouter(T2) | 300m
 
-Profiles:
-
-- was: ingress\_lossless/lossy, egress\_lossless/lossy, pg\_lossless/lossy, q\_lossless/lossy
-- now: add: pg\_lossless\_(speed)\_(cable)
-
-On port speed change buffer profile is updated to match new port parameters. Only PG buffer profile is updated.
+Buffers Configuration profiles for all combinations of port speed + cable length should be predefined. Profile for each port is selected basing on port speed and attached cable length. Various buffer configuration is used for lossless PG profiles only.  
+Buffers Configuration update will be done in two stages. The first part of the update includes changing of the data model and the buffers configuration json generation. Second part implements port buffer profile update in run time. Update is triggered by the port speed change.
 
 ## Components to be updated (Part1)
 
-Changes in part #2 implement port buffers configuration in the configuration phase.
+Changes in Part1 implement port buffers configuration on switch initialization.
 
 ### Data Model Update
 #### Update buffers configuration in json file
@@ -56,48 +57,59 @@ pg\_lossless\_100G_300m_profile | 180K |     1     | ingress\_lossless\_??? | 18
 
 #### BUFFER\_PG\_TABLE update
 
-Existing PG configuration:
+Existing PG configuration in json file:
 
 	"BUFFER_PG_TABLE:Ethernet0,Ethernet4,Ethernet8,...:3-4": {
 	 	"profile" : "[BUFFER_PROFILE_TABLE:pg_lossless_profile]"
 	},
 	"OP": "SET"
 
-Is changed to:
+replaced with the jinja2 template:
 
-		{% set portconfig2profile = OrderedDict([
-				('40000_5m',   'pg_lossless_40G5m_profile'),
-				('40000_40m',  'pg_lossless_40G40m_profile'),
-				('40000_300m', 'pg_lossless_40G300m_profile'),
 
-				('50000_5m',   'pg_lossless_40G5m_profile'),
-				('50000_40m',  'pg_lossless_40G40m_profile'),
-				('50000_300m', 'pg_lossless_40G300m_profile'),
+	{%- set portconfig2profile = {
+		'40000_5m'   : 'pg_lossless_40G5m_profile',
+		'40000_40m'  : 'pg_lossless_40G40m_profile',
+		'40000_300m' : 'pg_lossless_40G300m_profile',
 
-				('100000_5m',  'pg_lossless_100G5m_profile'),
-				('100000_40m', 'pg_lossless_100G40m_profile'),
-				('100000_300m','pg_lossless_100G300m_profile')
-			])
-		%}
+		'50000_5m'   : 'pg_lossless_40G5m_profile',
+		'50000_40m'  : 'pg_lossless_40G40m_profile',
+		'50000_300m' : 'pg_lossless_40G300m_profile',
 
-		{% macro cable_length(interface_name) -%}
-		    {% if... %}
-			   T0<->Server: 5m  
-			   T0<->T1: 40m  
-			   T1<->T2: 300m  
-		    {% endif %}
-		{%- endmacro %}
+		'100000_5m'  : 'pg_lossless_100G5m_profile',
+		'100000_40m' : 'pg_lossless_100G40m_profile',
+		'100000_300m': 'pg_lossless_100G300m_profile'
+		}
+	-%}
 
-		{% for interface in ethernet_interfaces %}
-			set port_config = {{ interface['speed'] }}_{{ cable_length(interface['name']) }}
-			{
-				"BUFFER_PG_TABLE:interface['name']:3-4": {
-					"profile" : "[BUFFER_PROFILE_TABLE:{{ portconfig2profile[port_config] }}]"
+	{% set ports2cable = {
+		'ToRRouter_Server'       : '5m',
+		'ToRRouter_LeafRouter'   : '40m',
+		'LeafRouter_ToRRouter'   : '40m',
+		'LeafRouter_SpineRouter' : '300m',
+		'SpineRouter_LeafRouter' : '300m'
+		}
+	%}
+
+	{% macro cable_length(interface_name, role1, role2) %}
+	{{ ports2cable[role1 + '_' + role2] }}
+	{%- endmacro %}
+
+	{% set ethernet_interfaces = [ {'name':'Ethernet0', 'speed':'40000'}, {'name':'Ethernet4', 'speed':'50000'}] %}
+	{% set switch_role = minigraph_devices[minigraph_hostname]['type'] %}
+	
+	{% for interface in ethernet_interfaces %}
+		{% set nei = '"'+minigraph_neighbors[interface['name']]['name']+'"' -%}
+		{% set nei_role = minigraph_devices[nei]['type'] -%}
+		{% set port_config = interface['speed'] + '_' + cable_length(interface['name'], switch_role, nei_role) -%}
+		{
+				"BUFFER_PG_TABLE:{{ interface['name'] }}:3-4": {
+				        "profile" : "[BUFFER_PROFILE_TABLE:{{ portconfig2profile[port_config] }}]"
 				},
 				"OP": "SET"
-			}{% if not loop.last %},{% endif %}
-
-		{% endfor %}
+		}{% if not loop.last %},{% endif %}
+	
+	{% endfor %}
 
 ## Components to be updated (Part #2)
 
@@ -109,9 +121,9 @@ Changes in part #2 implement port buffers configuration in run time.
 Generated from minigraph's portconfig2profile dictionary:
 
 	"BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE": {
-		"40000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40000_5m_profile]"
-		"50000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_40000_5m_profile]"
-		"100000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G_5m_profile]"
+		"40000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_400005m_profile]"
+		"50000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_400005m_profile]"
+		"100000:5m" : "[BUFFER_PROFILE_TABLE:pg_lossless_100G5m_profile]"
 		...
 	},
 	"OP": "SET"
@@ -134,5 +146,4 @@ Alternative #1:
 Handler of BUFFER_PORT_CONFIG_TO_PG_PROFILE_TABLE table in bufferorch handling includes only storing locally (std::map) a look-up table which helps to convert speed/cable to buffer profile name.
 
 ## Open questions
-- port role from the minigraph
 - where to get port role in run time? (bad: cut from old profile name)
