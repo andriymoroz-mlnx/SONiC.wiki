@@ -98,6 +98,7 @@ Port and neighbor role to cable length look-up table:
 	%}
 
 Macro (function) to determine cable length
+
 	{% set switch_role = minigraph_devices[minigraph_hostname]['type'] %}
 
 	{% macro cable_length(interface_name) %}
