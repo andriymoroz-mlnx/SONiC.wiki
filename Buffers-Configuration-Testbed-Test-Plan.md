@@ -1,5 +1,7 @@
 [DRAFT]
 
+# Buffers Configuration Testbed Test Plan
+
 ## Test hardware setup
 Required:
 
@@ -110,17 +112,30 @@ Ethernet interfaces connected to neighbor 1:
 - Ethernet2: speed: 50G,  cable: 300m
 - Ethernet6: speed: 100G, cable: 300m
 
-
-
-
-
-
-
-
-
-
-
 ## Buffers configuration generation test cases
+
+#### Test1* (check all mandatory buffer profiles has been generated)
+`If profiles generated from the template`  
+
+- Execute:  
+ `sonic-cfggen -m minigraph1.xml -t /share/sonic/templates/msn2700.32ports.buffers.json.j2 >buffers1.json`
+ `sonic-cfggen -m minigraph2.xml -t /share/sonic/templates/msn2700.32ports.buffers.json.j2 >buffers2.json`
+ 
+-  - go to swss docker container terminal
+- prepare changes in the input file(s) as described in the test case
+- generate buffers profile. Execute:
+
+- Check: There should be 15 tables declared `BUFFER_PROFILE_TABLE:Ethernet...:pg_lossless_XXX_YYY_profile`, where
+	- XXX is one of [10G, 25G, 40G, 50G, 100G]
+	- YYY is one of [5m, 40m, 300m]
+	- All combinations of XXX and YYY should be covered
+
+
+
+
+
+
+
 ### Test flow
 - go to swss docker container terminal
 - prepare changes in the input file(s) as described in the test case
@@ -128,14 +143,6 @@ Ethernet interfaces connected to neighbor 1:
 `sonic-cfggen -m /etc/sonic/minigraph.xml -t /usr/share/sonic/templates/msn2700.32ports.buffers.json.j2 >buffers.json`
 - Perform checks described in the test case
 
-#### Test1* (check all mandatory buffer profiles has been generated)
-*`If profiles generated from the template`  
-
-- Input: default
-- Check: There should be 15 tables declared `BUFFER_PROFILE_TABLE:Ethernet...:pg_lossless_XXX_YYY_profile`, where
-	- XXX is one of [10G, 25G, 40G, 50G, 100G]
-	- YYY is one of [5m, 40m, 300m]
-	- All combinations of XXX and YYY should be covered
 
 #### Test2 (buffer profile is properly chosen)
 - Input: Prepare minigraph with the following config:
