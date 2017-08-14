@@ -131,7 +131,7 @@ Ethernet interfaces connected to neighbor 1:
 - Check:
   Compare buffers1.json with buffers1_exp.json and buffers2.json with buffers2_exp.json
 
-###Test2 (Buffer profile update on port speed change)
+#### Test2 (Buffer profile update on port speed change)
 Test checks whether:
 - buffer profile properly updated when port speed changes to one of the valid speeds: [10G, 25G, 40G, 50G, 56G, 100G]
 - Execute:
