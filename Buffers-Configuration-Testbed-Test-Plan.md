@@ -132,10 +132,19 @@ Ethernet interfaces connected to neighbor 1:
   Compare buffers1.json with buffers1_exp.json and buffers2.json with buffers2_exp.json
 
 #### Test2 (Buffer profile update on port speed change)
-Test checks whether:
-- buffer profile properly updated when port speed changes to one of the valid speeds: [10G, 25G, 40G, 50G, 56G, 100G]
+Test checks whether buffer profile properly updated when port speed changes to one of the valid speeds: [10G, 25G, 40G, 50G, 56G, 100G]
+
 - Execute:
   Apply different jsons from the chapter "JSONs to change speed on DUT"
 
 - Check:
   Port profile changed accordingly
+
+#### Test3 (Buffer profiles created on demand)
+Test checks whether only minimal necessary number of buffer profiles exist
+
+- Execute:
+  Change speed on port which exclusively uses some buffer profile.
+
+- Check:
+  Buffer profile became inactive after port switched to different buffer profile.
