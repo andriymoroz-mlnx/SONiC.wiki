@@ -45,7 +45,7 @@ Partially Buffer Configuration Daemon(BCD) is already implemented in buffersorch
 
 ## 3. Detailed feature design
 ### 3.1 Buffers Configuration Data Flow
-![](../raw/gh-pages/images/buffers_data_flow.png)
+![](../raw/buff_img/images/buffers_data_flow.png)
 
 ### 3.2 Databases
 ##### 3.2.1 BUFFRES_DB
