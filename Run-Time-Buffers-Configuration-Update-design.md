@@ -1,3 +1,6 @@
+[outdated]
+see [Azure/SONiC/wiki](https://github.com/Azure/SONiC/wiki/Editing-Run-Time-Buffers-Configuration-Update-design)
+
 ## 1. Overview
 Run-time Buffers Configuration feature allows to adjust buffer parameters on port when port speed changes.
 Current buffers configuration implementation performs only initial configuration on switch start.  
