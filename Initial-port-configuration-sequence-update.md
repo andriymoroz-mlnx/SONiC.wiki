@@ -63,8 +63,8 @@ and update `handlePortConfigFromConfigDB`:
 
 Tested the change described above on the latest master. It works fine for usual sonic-to-sonic upgrade:
 
-sonic_installer install new-sonic-image.bin
-reboot 
+    sonic_installer install new-sonic-image.bin
+    reboot
 
 Configuration is broken (returns to image default) again after `'config load_minigraph'` but this is probably expected when we intentionally abandon current config and regenerate it form minigraph.
 
